@@ -1,0 +1,35 @@
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza?
+ * Uruchomienie: java -cp out Projekt dane wyniki
+ * Program MUSI przyjmować dwa argumenty: katalog z danymi i katalog na wyniki.
+ * Prowadzący uruchomi go na innych danych w tym samym formacie (dane ukryte).
+ */
+public class Projekt {
+
+    public static void main(String[] args) {
+        String dane = args.length > 0 ? args[0] : "dane";
+        String wyniki = args.length > 1 ? args[1] : "wyniki";
+
+        List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
+        System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
+
+        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
+        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
+        // TODO: czyszczenie danych, reguły odrzucenia, obliczenia z użyciem metod z Reguly.java
+
+        Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
+        Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
+
+        List<String> podsumowanie = new ArrayList<>();
+        podsumowanie.add("liczba_ofert=" + 0);   // TODO: oferty w wyniku
+        podsumowanie.add("oferty_odrzucone=" + 0);   // TODO: oferty odrzucone
+        podsumowanie.add("liczba_klientow=" + 0);   // TODO: klienci z co najmniej jedną ofertą
+        podsumowanie.add("koszt_najtanszych=" + 0);   // TODO: suma kosztów całkowitych ofert najtańszych [zł]
+        podsumowanie.add("najtansze_malejace=" + 0);   // TODO: ile najtańszych ofert ma raty malejące
+        podsumowanie.add("najwieksza_roznica=" + 0);   // TODO: największa różnica koszt najdroższej − najtańszej oferty jednego klienta [zł]
+        Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
+    }
+}
