@@ -11,6 +11,11 @@ public class Testy {
     public static void main(String[] args) {
         // ===== TWOJE TESTY (przykład formatu; zastąp własnymi) =====
         // sprawdz("rabat: dokladnie 100 szt.", 5.0, Reguly.rabatProc(100));
+        sprawdz("malejaca: 12000 zl, 12%, 12 rat", 1120.00,
+        Reguly.pierwszaRataMalejaca(12000, 12, 12));
+
+        sprawdz("odsetki malejace: 12000 zl, 12%, 12 rat", 780.00,
+        Reguly.sumaOdsetekMalejace(12000, 12, 12));
 
         podsumuj();
     }

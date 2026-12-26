@@ -18,11 +18,16 @@ public class Reguly {
 
     static double sumaOdsetekMalejace(double kwota, double oprRoczne, int n) {
         // TODO: K · r · (n + 1) / 2, do grosza
-        throw new UnsupportedOperationException("do napisania");
+        double r = oprRoczne / 100.0 / 12.0;
+        double suma = kwota * r * (n + 1) / 2.0;
+        return Math.round(suma * 100.0) / 100.0;
+
     }
 
     static double pierwszaRataMalejaca(double kwota, double oprRoczne, int n) {
         // TODO: K / n + K · r, do grosza
-        throw new UnsupportedOperationException("do napisania");
+        double r = oprRoczne / 100.0 / 12.0;
+        double rata = kwota/ n + kwota * r;
+        return Math.round(rata * 100.0) / 100.0;
     }
 }
