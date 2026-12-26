@@ -33,3 +33,24 @@ Na początek potwierdź, że rozumiesz te zasady i poczekaj na moje kolejne pole
 **Odpowiedź AI (skrót):** AI potwierdziło, że rozumie i będzie pełnić rolę mojego konsultanta, nauczyciela i przewodnika technicznego.
 **Jak sprawdziłem:** poprosiłam go o napisanie kawałka kodu, ale odmówił i przywołał moje zasady wypisane powyżej.
 **Decyzja:** przyjęte: od teraz w tym czacie pracuję według tych zasad. AI ma tłumaczyć i sprawdzać moje próby, a kod piszę najpierw sama. Zasady dopiszę do każdego nowego czatu, bo AI ich nie pamięta między rozmowami.
+
+## Wpis 2 — 2026-12-26 
+**Cel:** chciałam wiedzieć, jak zapisać metodę obliczania (rataRowna()), jakich elementów będę potrzebować
+**Prompt:** „Chciałabym przejść do samodzielnego zapisania metody obliczania raty w języku Java. 
+Znam już wzór matematyczny i policzyłam kilka przykładów ręcznie. Wiem, że metoda powinna:
+- obliczyć oprocentowanie miesięczne na podstawie oprocentowania rocznego,
+- sprawdzić, czy oprocentowanie wynosi 0,
+- jeśli wynosi 0, obliczyć ratę jako kwotę kredytu podzieloną przez liczbę rat,
+- jeśli jest większe od 0, zastosować wzór na ratę równą z wykorzystaniem potęgowania,
+- zaokrąglić wynik do dwóch miejsc po przecinku
+Nie chcę, żebyś napisał za mnie gotową metodę. Chcę, żebyś pomógł mi zrozumieć, jak samodzielnie zapisać te działania w Javie.”
+**Odpowiedź AI (skrót):** Stworzył tabelkę, gdzie rozpisał mi działania matematyczne i ich zapis w JAVA np. potęgowanie Math.pow(podstawa, wykładnik), warunek if(...) 
+**Jak sprawdziłem:** zapisałam matematycznie r (oprocentowanie miesięczne) i ratę, porównałam zapis z zapisem reguły w TEMAT.md. Policzyłam wynik dla raty równej: 12000 zl, op. roczne = 12%, 12 rat. Test z wynikiem BLAD (oczekiwana: 1066.19, a wyszło mi 119.11)
+**Decyzja:** przyjęte: z tabelki wzięłam zapis potęgi Math.pow(podstawa, wykładnik) i składnię if. Mój własny zapis wzoru na ratę okazał się błędny: rata = kwota * r / 1 - Math.pow(1 + r, -n).
+
+## Wpis 3 — 2026-12-26 
+**Cel:** niepoprawnie użyłam zapisu Math.pow() oraz potrzebowałam do zapisu matematycznego dodać warunek dla przypadku kiedy r będzie równe 0 i kiedy będzie różne od 0
+**Prompt:** „1. Wyjaśnij, jak działa instrukcja if/else i jak zapisać warunek sprawdzający oprocentowanie równe 0. 2. Pokaż, jak w Javie zapisać wzór matematyczny na ratę równą. Wyjaśnij szczególnie działanie Math.pow() i sposób zapisania ujemnego wykładnika.”
+**Odpowiedź AI (skrót):** Przy instrukcji warunkowej wytłumaczył mi jak powinnam użyć warunku if/else. Najpierw powinnam obliczyć ratę dla oprocentowania 0%, a po else oprocentowanie powyżej 0%. Na przykładzie pokazał mi poprawny zapis Math.pow().
+**Jak sprawdziłem:** dodałam test 3 (rataRowna(12000, 12, 12), wartosc oczekiwana: 1066.19) i uruchomiłam testy: Testow: 3, bledow: 0.
+**Decyzja:** zmienione: w mojej pierwszej wersji mianownik był zapisany bez nawiasów (/ 1 - Math.pow()), więc wynik był błędny. Zapisałam go jako / (1 - Math.pow(1 + r, -n)) i dodałam if (r == 0) z wynikiem kwota / n.

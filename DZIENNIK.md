@@ -8,5 +8,18 @@ Nagłówek wpisu to data w formacie RRRR-MM-DD. Wymagane: wpisy z co najmniej 6 
 - Zrobiłem: wypełniłam Plan. Zdecydowałam, że będę wykonywać projekt lokalnie na komputerze
 - Odkryłem: karta tematu nie rozstrzyga, co zrobić, gdy dwie oferty tego samego klienta mają ten sam najniższy koszt. Przy oprocentowaniu 0% i małej liczbie rat zaokrąglenie raty wpływa na sumę odsetek. Prowizji nie ma wśród metod z Reguly.java, więc policzę ją w Projekt.java.
 - Problem / pytanie: Nie mam jeszcze pewności, jak należy postąpić w przypadku dwóch ofert o takim samym najniższym koszcie. Pliku oferty.csv jeszcze nie oglądałam, więc podejrzenia wobec danych z planu nie są sprawdzone.
-- Następny krok: Przejdę do tworzenia kodu. Zacznę od przygotowania struktury projektu i implementacji metod obliczeniowych w pliku Reguly.java. Następnie będę stopniowo dodawać kolejne elementy programu i sprawdzać ich poprawność za pomocą testów.
+- Następny krok: Sprawdzę dane i zapiszę, jakie problemy się pojawiają (zapis liczb, typ rat, powtórzenia, wiersze testowe, puste pola).
 
+
+## 2026-12-25
+- Zrobiłem: sprawdziłam dane. Przygotowałam plan jak program miałby sobie z tym poradzić.
+- Odkryłem: Przed rozpoczęciem analizy zidentyfikowałam w zbiorze danych kilka problemów, które wymagają poprawy. Najważniejszym z nich jest niespójny zapis liczb w kolumnach z oprocentowaniem i prowizją. Znalazłam również duplikaty całych wierszy. Spore rozbieżności występują też w kolumnie liczba_rat, gdzie obok wartości liczbowych pojawiają się zapisy tekstowe. Niektóre wiersze zostaną odrzucone z powodu kwoty równej 0.
+- Problem / pytanie: nie wiem jeszcze, jak w Javie zamienić tekst z przecinkiem na liczbę.
+- Następny krok: Przechodzę do pisania kodu. Zacznę od przygotowania struktury projektu i implementacji metod obliczeniowych w pliku Reguly.java. Następnie będę stopniowo dodawać kolejne elementy programu i sprawdzać ich poprawność za pomocą testów.
+
+
+## 2026-12-26
+- Zrobiłem: Zapisałam w pliku Reguly.java cztery metody obliczeniowe opisane w pliku TEMAT.md: rataRowna(), sumaOdsetekRowne(), pierwszaRataMalejaca() oraz sumaOdsetekMalejace(). W sumaOdsetekRowne() wspomagałam się AI (wpis w REJESTR_AI). Dokonałam obliczeń na kartce dla 11 przykładów (dla jednego obliczenia wykonałam w excel), aby ustalić oczekiwane wyniki. Następnie wykorzystałam je do przygotowania przypadków testowych, które pozwoliły sprawdzić poprawność metod (java -cp out Testy). Terminal wykazał Testow: 12, bledow: 0.
+- Odkryłem: Podczas pracy nad metodami zauważyłam, jak ważne jest prawidłowe zapisywanie wzorów matematycznych w Javie. Przekonałam się, że brak odpowiednich nawiasów w mianowniku może całkowicie zmienić wynik obliczeń. Podczas sprawdzania testów zauważyłam również, że dwa oczekiwane wyniki były niepoprawne. Po ponownym sprawdzeniu obliczeń ręcznych poprawiłam je w TESTY.md. auważyłam, że przy oprocentowaniu 0% suma odsetek może wynieść -0,01 zł ze względu na wcześniejsze zaokrąglenie raty.
+- Problem/pytanie: nie wiem jeszcze, jak w Javie zamienić tekst „9,54” na liczbę i „10 lat” na 120 rat.
+- Następny krok: Przejdę do kolejnego etapu projektu, czyli przygotowania głównej części programu w pliku Projekt.java, odpowiedzialnej za wczytywanie i przetwarzanie danych z pliku CSV.
