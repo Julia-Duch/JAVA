@@ -7,7 +7,7 @@
 public class Reguly {
 
     static double rataRowna(double kwota, double oprRoczne, int n) {
-        // TODO: rata równa, zaokrąglona do grosza
+
         double r = oprRoczne / 100.0 / 12.0;
         double rata;
         if (r == 0) {
@@ -19,8 +19,10 @@ public class Reguly {
     }
 
     static double sumaOdsetekRowne(double kwota, double oprRoczne, int n) {
-        // TODO: n · rata − kwota, do grosza
-        throw new UnsupportedOperationException("do napisania");
+        
+        double rata = rataRowna(kwota, oprRoczne, n);
+        double suma = n * rata - kwota;
+        return Math.round(suma * 100.0) / 100.0;
     }
 
     static double sumaOdsetekMalejace(double kwota, double oprRoczne, int n) {

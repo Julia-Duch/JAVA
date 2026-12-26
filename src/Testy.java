@@ -27,6 +27,24 @@ public class Testy {
         sprawdz("rata rowna: 300000 zl, 6%, 360 rat", 1798.65,
         Reguly.rataRowna(300000, 6, 360));
 
+        sprawdz("odsetki rowne: 12000 zl, 12%, 12 rat", 794.28,
+        Reguly.sumaOdsetekRowne(12000, 12, 12));
+
+        sprawdz("odsetki rowne: 1000 zl, 0%, 3 raty", -0.01,
+        Reguly.sumaOdsetekRowne(1000, 0, 3));
+
+        sprawdz("malejaca: 12000 zl, 0%, 12 raty", 1000,
+        Reguly.pierwszaRataMalejaca(12000, 0, 12));
+
+        sprawdz("malejaca: 1000 zl, 7%, 7 raty", 148.69,
+        Reguly.pierwszaRataMalejaca(1000, 7, 7));
+
+        sprawdz("odsetki malejace: 12000 zl, 12%, 1 raty", 120,
+        Reguly.sumaOdsetekMalejace(12000, 12, 1));
+
+        sprawdz("odsetki malejaca: 1000 zl, 7%, 7 raty", 23.33,
+        Reguly.sumaOdsetekMalejace(1000, 7, 7));
+
         podsumuj();
     }
 
