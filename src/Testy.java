@@ -9,13 +9,23 @@ public class Testy {
     static int bledy = 0;
 
     public static void main(String[] args) {
-        // ===== TWOJE TESTY (przykład formatu; zastąp własnymi) =====
-        // sprawdz("rabat: dokladnie 100 szt.", 5.0, Reguly.rabatProc(100));
         sprawdz("malejaca: 12000 zl, 12%, 12 rat", 1120.00,
         Reguly.pierwszaRataMalejaca(12000, 12, 12));
 
         sprawdz("odsetki malejace: 12000 zl, 12%, 12 rat", 780.00,
         Reguly.sumaOdsetekMalejace(12000, 12, 12));
+        
+        sprawdz("rata rowna: 12000 zl, 12%, 12 rat", 1066.19,
+        Reguly.rataRowna(12000, 12, 12));
+
+        sprawdz("rata rowna: 0%, 12000 zl, 12 rat", 1000.00,
+        Reguly.rataRowna(12000, 0, 12));
+
+        sprawdz("rata rowna: 12000 zl, 12%, 1 rata", 12120.00,
+        Reguly.rataRowna(12000, 12, 1));
+
+        sprawdz("rata rowna: 300000 zl, 6%, 360 rat", 1798.65,
+        Reguly.rataRowna(300000, 6, 360));
 
         podsumuj();
     }
