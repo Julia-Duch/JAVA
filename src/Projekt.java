@@ -1,5 +1,7 @@
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza?
@@ -16,6 +18,30 @@ public class Projekt {
         List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
         System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
 
+        Set<String> wykorzystane = new HashSet<>();
+        int unikalne = 0;
+
+        for (String[] w : oferty) {
+            if (w == null || w.length != 8) {
+            continue;
+            }
+
+            for (int i = 0; i < w.length; i++) {
+                w[i] = w[i].trim();
+            }
+
+            String id = w[0];
+
+            if (!wykorzystane.add(id)) {
+            continue;
+            }
+
+            unikalne++;
+
+        }
+
+        System.out.println("Unikalne oferty: " + unikalne);
+        
         List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
         List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
         // TODO: czyszczenie danych, reguły odrzucenia, obliczenia z użyciem metod z Reguly.java
@@ -33,3 +59,5 @@ public class Projekt {
         Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
     }
 }
+
+
