@@ -17,7 +17,10 @@ public class Projekt {
 
         List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
         System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
-
+        
+        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
+        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
+       
         Set<String> wykorzystane = new HashSet<>();
         int unikalne = 0;
 
@@ -33,18 +36,23 @@ public class Projekt {
             String id = w[0];
 
             if (!wykorzystane.add(id)) {
-            continue;
+                continue;
             }
 
             unikalne++;
 
+            String kwotaTekst = w[3].replace(",", ".");
+            double kwota = Double.parseDouble(kwotaTekst);
+
+            String oprocentowanieTekst = w[4].replace(",", ".");
+            double oprocentowanie = Double.parseDouble(oprocentowanieTekst);
+
+            String prowizjaTekst = w[7].replace(",", ".");
+            double prowizjaProc = Double.parseDouble(prowizjaTekst);
+
         }
 
         System.out.println("Unikalne oferty: " + unikalne);
-        
-        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
-        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
-        // TODO: czyszczenie danych, reguły odrzucenia, obliczenia z użyciem metod z Reguly.java
 
         Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
         Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
