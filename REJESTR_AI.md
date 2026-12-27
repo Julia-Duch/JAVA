@@ -54,3 +54,102 @@ Nie chcę, żebyś napisał za mnie gotową metodę. Chcę, żebyś pomógł mi 
 **Odpowiedź AI (skrót):** Przy instrukcji warunkowej wytłumaczył mi jak powinnam użyć warunku if/else. Najpierw powinnam obliczyć ratę dla oprocentowania 0%, a po else oprocentowanie powyżej 0%. Na przykładzie pokazał mi poprawny zapis Math.pow().
 **Jak sprawdziłem:** dodałam test 3 (rataRowna(12000, 12, 12), wartosc oczekiwana: 1066.19) i uruchomiłam testy: Testow: 3, bledow: 0.
 **Decyzja:** zmienione: w mojej pierwszej wersji mianownik był zapisany bez nawiasów (/ 1 - Math.pow()), więc wynik był błędny. Zapisałam go jako / (1 - Math.pow(1 + r, -n)) i dodałam if (r == 0) z wynikiem kwota / n.
+
+
+## Wpis 4 — 2026-12-27
+**Cel:** chciałam dowiedzieć się jak odpowiednio przygotować dane jeśli chodzi o usuwanie zbędnych spacji, wykrywanie duplikatów i pomijanie nieprawidłowych lub powtarzających się wierszy
+**Prompt:** "Chciałabym, żebyś pomógł mi wykonać kolejny etap projektu. Moim zadaniem jest odpowiednie przygotowanie danych wczytanych z pliku CSV, m.in. usuwanie zbędnych spacji, wykrywanie duplikatów i pomijanie nieprawidłowych lub powtarzających się wierszy. Wytłumacz mi jakich metod, funkcji mogę użyć? Następnie pomóż mi stopniowo stworzyć kod. Nie pisz od razu gotowego rozwiązania. Wyjaśniaj składnię i pokazuj krótkie przykład.
+
+dla odniesienia dodaje ci kod:
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza?
+ * Uruchomienie: java -cp out Projekt dane wyniki
+ * Program MUSI przyjmować dwa argumenty: katalog z danymi i katalog na wyniki.
+ * Prowadzący uruchomi go na innych danych w tym samym formacie (dane ukryte).
+ */
+public class Projekt {
+
+    public static void main(String[] args) {
+        String dane = args.length > 0 ? args[0] : "dane";
+        String wyniki = args.length > 1 ? args[1] : "wyniki";
+
+        List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
+        System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
+
+        for (String[] w : oferty) {
+        System.out.println(w[0]);
+        }
+        
+        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
+        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
+        // TODO: czyszczenie danych, reguły odrzucenia, obliczenia z użyciem metod z Reguly.java
+
+        Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
+        Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
+
+        List<String> podsumowanie = new ArrayList<>();
+        podsumowanie.add("liczba_ofert=" + 0);   // TODO: oferty w wyniku
+        podsumowanie.add("oferty_odrzucone=" + 0);   // TODO: oferty odrzucone
+        podsumowanie.add("liczba_klientow=" + 0);   // TODO: klienci z co najmniej jedną ofertą
+        podsumowanie.add("koszt_najtanszych=" + 0);   // TODO: suma kosztów całkowitych ofert najtańszych [zł]
+        podsumowanie.add("najtansze_malejace=" + 0);   // TODO: ile najtańszych ofert ma raty malejące
+        podsumowanie.add("najwieksza_roznica=" + 0);   // TODO: największa różnica koszt najdroższej − najtańszej oferty jednego klienta [zł]
+        Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
+    }
+}"
+**Odpowiedź AI (skrót):** przybliżył mi działanie wklejonego kodu, a następnie opisał mi działanie funkcji trim, isEmpty, isBlank, try/catch, HashSet oraz jak wykorzystać nowy zbiór Set<String> wykorzystaneId = new HashSet<>(); na koniec wytłumaczył jak odrzucać wiersze
+**Jak sprawdziłem:** sprawdziłam czy kod się skompiluje i poprawnie uruchomi w terminalu; kod się nie kompilował, zmienna id w wykorzystane.add(id) była podkreślana 
+**Decyzja:** zmienione: napisanie pierwszej wersji kodu usuwającego spacje oraz duplikaty
+
+## Wpis 5 — 2026-12-27
+**Cel:** chciałam zrozumieć, dlaczego kod z wykorzystane.add(id) się nie kompiluje
+**Prompt:** "Na podstawie twojej odpowiedzi stworzyłam taki kod:
+         Set<String> wykorzystane = new HashSet<>();
+
+        for (String[] w : oferty) {
+
+            if (w == null || w.length != 8) {
+
+            continue;
+
+            }
+
+            for (int i = 0; i < w.length; i++) {
+
+                w[i] = w[i].trim();
+
+            }
+
+            if (!wykorzystane.add(id)) {
+
+            continue;
+
+            }
+
+        }
+
+
+ niestety, ale kod się nie skompiluje (podkreśla mi błąd w id). Czy możesz mi wyjaśnić na czym polega błąd i jak go poprawić? Standardowo, nie poprawiaj błędu sam, przedstaw mi pomysł, tak abym mogła poprawić go samodzielnie."
+**Odpowiedź AI (skrót):** chat wytłumaczył mi dlaczego zmienna id powodowała błąd w kodzie; wytłumaczył, że powinnam stworzyć zmienną id odwołując się do odpowiedniej kolumny danych za pomocą indeksu
+**Jak sprawdziłem:** ponownie sprawdziłam czy kod się skompiluje i poprawnie uruchomi w terminalu; tym razem udało się bez problemów i terminal pokazał: Wczytano wierszy: 109, Unikalne oferty: 105
+**Decyzja:** przyjęte: dodałam do kodu zmienną id -> String id = w[0]
+
+## Wpis 6 — 2026-12-27
+**Cel:** potrzebowałam dowiedzieć się jak zamienić przecinek na kropkę w liczbie dziesiętnej oraz jak zamienić tekst na liczbę 
+**Prompt:** "Teraz wyjaśnij mi jak w Javie mogę zamienić przecinek w liczbie dziesiętnej na kropkę. Wyjaśnij mi krok po kroku, w jaki sposób mogę zamienić przecinek na kropkę w liczbach zapisanych jako tekst, a następnie wykorzystać taką wartość w obliczeniach matematycznych. Nie podawaj mi gotowego kodu do skopiowania. Najpierw wytłumacz, na czym polega rozwiązanie, pokaż proste przykłady i pozwól mi samodzielnie napisać kod."
+**Odpowiedź AI (skrót):** przybliżył mi działanie funkcji replace oraz Double.parseDouble
+**Jak sprawdziłem:** za pomocą System.out.println("ID: " + id + " | Kwota: " + kwota + " | Oprocentowanie: " + oprocentowanie + " | Prowizja: " + prowizjaProc) sprawdziłam co pojawi się w terminalu
+**Decyzja:** przyjęte: zastosowanie funkcji replace(",", ".") i Double.parseDouble dla kwoty, oprocentowania i prowizji, w terminalu wyświetlał się wynik: ID: OF675 | Kwota: 253000.0 | Oprocentowanie: 9.72 | Prowizja: 3.0 
+
+## Wpis 7 — 2026-12-27
+**Cel:** potrzebowałam się dowiedzieć jak można zamienić zapis np "15 lat" na liczbę miesięcy tak, aby dane były spójne w kolumnie liczba_rat
+**Prompt:** "Zauważyłam, że w kolumnie liczba rat jest zapisana na różne sposoby. Czasami jest to sama liczba np. „180”, a czasami liczba wraz z określeniem czasu np. „15 lat”, „3 lata” lub „1 lata”.
+
+Chciałabym, żeby wszystkie te zapisy były przekształcane na liczbę miesięcy, ponieważ w dalszej części programu potrzebuję liczby rat wyrażonej w miesiącach. Wyjaśnij mi krok po kroku jak mogę wprowadzić taką zmianę w moim kodzie Javy. Pokaż, jak rozpoznać zapis zawierający lata i przeliczyć go na miesiące, a jak pozostawić bez zmian zapis, który już jest podany w miesiącach."
+**Odpowiedź AI (skrót):** przybliżył mi działanie funkcji contains(), split(), Integer.parseInt() oraz logikę matematyczną kodu
+**Jak sprawdziłem:** dodałam zmienną String raty = w[5] i wykonałam polecenie System.out.println(id + " " + raty + " -> " + liczbaRat)
+**Decyzja:** przyjęte: zastosowane funckje contains(), split(), Integer.parseInt() dla liczba_rat; wyniki prawidłowo wyświetliły się w terminalu: OF675 15 lat -> 180
+OF682 180 -> 180

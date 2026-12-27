@@ -21,5 +21,12 @@ Nagłówek wpisu to data w formacie RRRR-MM-DD. Wymagane: wpisy z co najmniej 6 
 ## 2026-12-26
 - Zrobiłem: Zapisałam w pliku Reguly.java cztery metody obliczeniowe opisane w pliku TEMAT.md: rataRowna(), sumaOdsetekRowne(), pierwszaRataMalejaca() oraz sumaOdsetekMalejace(). W sumaOdsetekRowne() wspomagałam się AI (wpis w REJESTR_AI). Dokonałam obliczeń na kartce dla 11 przykładów (dla jednego obliczenia wykonałam w excel), aby ustalić oczekiwane wyniki. Następnie wykorzystałam je do przygotowania przypadków testowych, które pozwoliły sprawdzić poprawność metod (java -cp out Testy). Terminal wykazał Testow: 12, bledow: 0.
 - Odkryłem: Podczas pracy nad metodami zauważyłam, jak ważne jest prawidłowe zapisywanie wzorów matematycznych w Javie. Przekonałam się, że brak odpowiednich nawiasów w mianowniku może całkowicie zmienić wynik obliczeń. Podczas sprawdzania testów zauważyłam również, że dwa oczekiwane wyniki były niepoprawne. Po ponownym sprawdzeniu obliczeń ręcznych poprawiłam je w TESTY.md. auważyłam, że przy oprocentowaniu 0% suma odsetek może wynieść -0,01 zł ze względu na wcześniejsze zaokrąglenie raty.
-- Problem/pytanie: nie wiem jeszcze, jak w Javie zamienić tekst „9,54” na liczbę i „10 lat” na 120 rat.
+- Problem / pytanie: nie wiem jeszcze, jak w Javie zamienić tekst „9,54” na liczbę i „10 lat” na 120 rat.
 - Następny krok: Przejdę do kolejnego etapu projektu, czyli przygotowania głównej części programu w pliku Projekt.java, odpowiedzialnej za wczytywanie i przetwarzanie danych z pliku CSV.
+
+
+## 2026-12-27
+- Zrobiłem: Zajęłam się przygotowaniem danych do dalszych obliczeń. Dodałam zamianę przecinków na kropki w kolumnach zawierających kwotę, oprocentowanie i prowizję, a następnie konwersję tych wartości na typ double. Zajęłam się również kolumną z liczbą rat, w której część wartości była zapisana w latach, np. „15 lat”, a część bezpośrednio w miesiącach, np. „180”. Dodałam przeliczanie lat na miesiące i zapis wyniku jako liczby całkowitej. Sprawdziłam poprawność odczytywanych wartości za pomocą tymczasowych wydruków w konsoli.
+- Odkryłem: Zapoznałam się z nowymi metodami w JAVA np. trim() oraz jak wykorzystywać zbiór do przechowywania unikalnych wartości. Dowiedziałam się, jak zamieniać tekst zawierający liczby na wartości liczbowe oraz jak rozpoznawać zapisy określające okres w latach.
+- Problem / pytanie: Nie wiem jeszcze, jak poprawnie zapisać w kodzie reguły odrzucania ofert.
+- Następny krok: Zaimplementuję reguły odrzucania ofert. Następnie przejdę do wykonywania obliczeń dla poprawnych ofert.
