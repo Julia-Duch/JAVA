@@ -17,23 +17,15 @@ Celem projektu jest stworzenie programu, który pomoże doradcom kredytowym por�
 
 ## Co może być nie tak z danymi
 (co sprawdzisz w plikach: formaty liczb i dat, powtórzenia, jednostki, zapis nazw i kodów, wiersze, które nie są prawdziwymi danymi)
-- Brakujące wartości w poszczególnych kolumnach
-
 - Niepoprawne formaty liczb, np. przecinki zamiast kropek dziesiętnych
-
-- Dodatkowe spacje przed lub po wartościach tekstowych
 
 - Niepoprawne lub niejednolite oznaczenia typów rat (R i M)
 
-- Powtarzające się identyfikatory ofert
+- Powtórzone wiersze
 
-- Niepoprawne lub puste identyfikatory klientów i ofert
+- Liczba rat zapisana w latach (np. „10 lat", „3 lata", „1 lata")
 
-- Nietypowe wartości kwot, oprocentowania, prowizji i liczby rat
-
-- Puste wiersze lub dodatkowe wiersze, które nie zawierają rzeczywistych ofert
-
-- Ewentualne rozbieżności między nagłówkami pliku a oczekiwanym formatem
+- Oprocentowanie 0
  
 
 ## Plan testów
