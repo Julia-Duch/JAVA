@@ -50,6 +50,16 @@ public class Projekt {
             String prowizjaTekst = w[7].replace(",", ".");
             double prowizjaProc = Double.parseDouble(prowizjaTekst);
 
+            int liczbaRat;
+
+            if (w[5].contains("lat")) {
+                String[] elementy = w[5].split(" ");
+                int lata = Integer.parseInt(elementy[0]);
+                liczbaRat = lata * 12;
+            } else {
+                liczbaRat = Integer.parseInt(w[5]);
+            }
+
         }
 
         System.out.println("Unikalne oferty: " + unikalne);
