@@ -94,7 +94,10 @@ public class Projekt {
             } else {
                 rataPierwsza = Reguly.pierwszaRataMalejaca(kwota, oprocentowanie, liczbaRat);
                 sumaOdsetek = Reguly.sumaOdsetekMalejace(kwota, oprocentowanie, liczbaRat);
-            }         
+            } 
+
+            double prowizja = Csv.grosze(kwota * prowizjaProc / 100);
+            double kosztCalkowity = Csv.grosze(sumaOdsetek + prowizja);        
 
         }
 
