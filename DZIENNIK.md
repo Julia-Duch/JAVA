@@ -30,3 +30,10 @@ Nagłówek wpisu to data w formacie RRRR-MM-DD. Wymagane: wpisy z co najmniej 6 
 - Odkryłem: Zapoznałam się z nowymi metodami w JAVA np. trim() oraz jak wykorzystywać zbiór do przechowywania unikalnych wartości. Dowiedziałam się, jak zamieniać tekst zawierający liczby na wartości liczbowe oraz jak rozpoznawać zapisy określające okres w latach.
 - Problem / pytanie: Nie wiem jeszcze, jak poprawnie zapisać w kodzie reguły odrzucania ofert.
 - Następny krok: Zaimplementuję reguły odrzucania ofert. Następnie przejdę do wykonywania obliczeń dla poprawnych ofert.
+
+
+## 2026-12-28
+- Zrobiłem: dopisałam w Projekt.java reguły odrzucenia w kolejności z karty (kwota, raty, oprocentowanie, typ). Po uruchomieniu program odrzucił 4 oferty (3 z powodem typ i 1 z powodem kwota), a 101 przeszło dalej. Dopisałam wybór metod z Reguly.java zależnie od typu (R albo M) oraz obliczenie prowizji i kosztu całkowitego. Wyniki dla trzech ofert (OF675, OF733, OF779) policzyłam na kartce i porównałam z programem i zgadzały się. Zapisałam wszystkie 101 obliczonych ofert na liście. 
+- Odkryłem: oferta z kwotą 0 ma też zapis „10 lat" w liczbie rat, ale dostała powód kwota, bo kwotę sprawdzam jako pierwszą. 
+- Problem / pytanie: pierwsza wersja tekstów odrzuceń miała dodatkowe słowa i nie miała średnika między id a powodem, więc odrzucone.csv miałoby jedną kolumnę zamiast dwóch. Zauważyłam to po sprawdzeniu, jak ma wyglądać plik.
+- Następny krok: zbuduję kod znajdujący najtańszą ofertę, następnie przejdę do zapisu wyników

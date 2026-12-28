@@ -153,3 +153,20 @@ Chciałabym, żeby wszystkie te zapisy były przekształcane na liczbę miesięc
 **Jak sprawdziłem:** dodałam zmienną String raty = w[5] i wykonałam polecenie System.out.println(id + " " + raty + " -> " + liczbaRat)
 **Decyzja:** przyjęte: zastosowane funckje contains(), split(), Integer.parseInt() dla liczba_rat; wyniki prawidłowo wyświetliły się w terminalu: OF675 15 lat -> 180
 OF682 180 -> 180
+
+## Wpis 8 - 2026-12-28
+**Cel:** Potrzebowałam dowiedzieć się jak zapisać warunek, aby program akceptował wyłącznie oferty z typem R lub M, a pozostałe odrzucał i zapisywał przyczynę odrzucenia.
+**Prompt:** "Mam kolumnę określającą typ rat. W moim projekcie dozwolone są tylko dwa rodzaje: „R” oraz „M”. Chciałabym dodać do programu warunek, który sprawdzi, czy dana oferta ma jeden z tych dwóch typów. Jeżeli pojawi się inna wartość, oferta powinna zostać odrzucona, a jej identyfikator i powód odrzucenia powinny zostać zapisane na liście odrzuconych. Nie wiem jeszcze, jak poprawnie zapisać taki warunek w Javie. Wyjaśnij mi krok po kroku, jak mogę to zrobić. Pokaż proste przykłady i wytłumacz, jak program powinien rozpoznawać dozwolone wartości. Nie podawaj mi od razu gotowego kodu do skopiowania. Chciałabym najpierw zrozumieć zasadę, a następnie samodzielnie napisać odpowiedni fragment kodu."
+**Odpowiedź AI (skrót):** wytłumaczył mi działanie operatora ! oraz &&; ! odwraca wynik warunku, && wymaga spełnienia obu warunków naraz, a teksty porównuje się przez equals, nie przez ==
+**Jak sprawdziłem:** za pomocą System.out.println("ID: " + id + ", typ: " + typ) sprawdziłam, czy zostały tylko oferty z typem "R" i "M" oraz otworzyłam plik wyniki/odrzucone.csv i zobaczyłam, czy znajdują się tam wiersze odrzucone ze względu na typ
+**Decyzja:** przyjęte: wykorzystałam oba operatory i zapisałam odrzucone oferty na liście odrzucone
+
+
+## Wpis 9 - 2026-12-28
+**Cel:** potrzebowałam upewnić się jak zapisać wszystkie obliczone wcześniej wartości do listy 
+**Prompt:** "Dla każdej poprawnej oferty chcę zapisać w osobnej liście List<String[]> wyliczone = new ArrayList<>();
+
+wszystkie obliczone wcześniej wartości: identyfikator oferty, klienta, pierwszą ratę, sumę odsetek, prowizję, koszt całkowity oraz typ rat. Wyjaśnij mi, jak mogę to zrobić w Javie, krok po kroku. Nie podawaj mi gotowego kodu do skopiowania. Chciałabym najpierw zrozumieć zasadę, a następnie samodzielnie napisać odpowiedni fragment kodu."
+**Odpowiedź AI (skrót):** wytłumaczyło mi, że najpierw powinnam stworzyć tablicę, a dopiero potem umieścić ją na liście
+**Jak sprawdziłem:** za pomocą poleceń: System.out.println("Wyliczone: " + wyliczone.size()); System.out.println(String.join("; ", wyliczone.get(0))); sprawdziłam ile i jakie wiersze zostały wypisane; następnie pierwszy wiersz porównałam z rachunkami na kartce; ostatni wydruk pokazał Wyliczone: 101, a pierwszy wiersz to OF675; K753400; 2675.58; 228604.40; 7590.00; 236194.40; R, co zgadza się z moim rachunkiem
+**Decyzja:** przyjęte: wykorzystałam informacje o stworzeniu tablicy, zapisaniu w niej elementów, a następnie dodałam tablicę do listy
