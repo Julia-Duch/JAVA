@@ -23,6 +23,7 @@ public class Projekt {
        
         Set<String> wykorzystane = new HashSet<>();
         int unikalne = 0;
+        int poprawne = 0;
 
         for (String[] w : oferty) {
             if (w == null || w.length != 8) {
@@ -48,7 +49,7 @@ public class Projekt {
             double oprocentowanie = Double.parseDouble(oprocentowanieTekst);
 
             String prowizjaTekst = w[7].replace(",", ".");
-            double prowizjaProc = Double.parseDouble(prowizjaTekst);
+            double prowizjaProc = Double.parseDouble(prowizjaTekst);   
 
             int liczbaRat;
 
@@ -60,9 +61,36 @@ public class Projekt {
                 liczbaRat = Integer.parseInt(w[5]);
             }
 
+            if (kwota <= 0) {
+                odrzucone.add(id + ";kwota");
+                continue;
+            }
+
+            if (liczbaRat < 1 || liczbaRat > 360) {
+                odrzucone.add(id + ";raty");
+                continue;
+            }
+
+            if (oprocentowanie < 0 || oprocentowanie > 25) {
+                odrzucone.add(id + ";oprocentowanie");
+                continue;
+            }
+
+            String typ = w[6];
+
+            if(!typ.equals("R") && !typ.equals("M")) {
+                odrzucone.add(id + ";typ");
+                continue;
+            }
+
+            poprawne++;
+
         }
 
         System.out.println("Unikalne oferty: " + unikalne);
+
+        System.out.println("Odrzucone: " + odrzucone.size());
+        System.out.println("Poprawne: " + poprawne);
 
         Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
         Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
