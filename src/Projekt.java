@@ -1,13 +1,14 @@
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza?
- * Uruchomienie: java -cp out Projekt dane wyniki
- * Program MUSI przyjmować dwa argumenty: katalog z danymi i katalog na wyniki.
- * Prowadzący uruchomi go na innych danych w tym samym formacie (dane ukryte).
+ * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza? Uruchomienie:
+ * java -cp out Projekt dane wyniki Program MUSI przyjmować dwa argumenty:
+ * katalog z danymi i katalog na wyniki. Prowadzący uruchomi go na innych danych
+ * w tym samym formacie (dane ukryte).
  */
 public class Projekt {
 
@@ -17,17 +18,19 @@ public class Projekt {
 
         List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
         System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
-        
+
         List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
         List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
-       
+
+        List<String[]> wyliczone = new ArrayList<>();
+
         Set<String> wykorzystane = new HashSet<>();
         int unikalne = 0;
         int poprawne = 0;
 
         for (String[] w : oferty) {
             if (w == null || w.length != 8) {
-            continue;
+                continue;
             }
 
             for (int i = 0; i < w.length; i++) {
@@ -49,7 +52,7 @@ public class Projekt {
             double oprocentowanie = Double.parseDouble(oprocentowanieTekst);
 
             String prowizjaTekst = w[7].replace(",", ".");
-            double prowizjaProc = Double.parseDouble(prowizjaTekst);   
+            double prowizjaProc = Double.parseDouble(prowizjaTekst);
 
             int liczbaRat;
 
@@ -78,7 +81,7 @@ public class Projekt {
 
             String typ = w[6];
 
-            if(!typ.equals("R") && !typ.equals("M")) {
+            if (!typ.equals("R") && !typ.equals("M")) {
                 odrzucone.add(id + ";typ");
                 continue;
             }
@@ -94,18 +97,28 @@ public class Projekt {
             } else {
                 rataPierwsza = Reguly.pierwszaRataMalejaca(kwota, oprocentowanie, liczbaRat);
                 sumaOdsetek = Reguly.sumaOdsetekMalejace(kwota, oprocentowanie, liczbaRat);
-            } 
+            }
 
             double prowizja = Csv.grosze(kwota * prowizjaProc / 100);
-            double kosztCalkowity = Csv.grosze(sumaOdsetek + prowizja);        
+            double kosztCalkowity = Csv.grosze(sumaOdsetek + prowizja);
 
+            String[] ofertaPrzyjeta = {
+                id,
+                w[1],
+                Csv.kwota(rataPierwsza),
+                Csv.kwota(sumaOdsetek),
+                Csv.kwota(prowizja),
+                Csv.kwota(kosztCalkowity),
+                typ
+            };
+            wyliczone.add(ofertaPrzyjeta);
+            
         }
 
         System.out.println("Unikalne oferty: " + unikalne);
 
         System.out.println("Odrzucone: " + odrzucone.size());
         System.out.println("Poprawne: " + poprawne);
-
 
         Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
         Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
@@ -120,5 +133,3 @@ public class Projekt {
         Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
     }
 }
-
-
