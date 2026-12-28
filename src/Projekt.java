@@ -85,12 +85,24 @@ public class Projekt {
 
             poprawne++;
 
+            double rataPierwsza;
+            double sumaOdsetek;
+
+            if (typ.equals("R")) {
+                rataPierwsza = Reguly.rataRowna(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekRowne(kwota, oprocentowanie, liczbaRat);
+            } else {
+                rataPierwsza = Reguly.pierwszaRataMalejaca(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekMalejace(kwota, oprocentowanie, liczbaRat);
+            }         
+
         }
 
         System.out.println("Unikalne oferty: " + unikalne);
 
         System.out.println("Odrzucone: " + odrzucone.size());
         System.out.println("Poprawne: " + poprawne);
+
 
         Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
         Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
