@@ -3,6 +3,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza? Uruchomienie:
@@ -25,6 +27,9 @@ public class Projekt {
         List<String[]> wyliczone = new ArrayList<>();
 
         Set<String> wykorzystane = new HashSet<>();
+
+        Map<String, String[]> najtansze = new HashMap<>();
+
         int unikalne = 0;
         int poprawne = 0;
 
@@ -112,13 +117,29 @@ public class Projekt {
                 typ
             };
             wyliczone.add(ofertaPrzyjeta);
-            
+
         }
 
-        System.out.println("Unikalne oferty: " + unikalne);
+        for (String[] oferta : wyliczone) {
+                String klient = oferta[1];
+                String kosztTekst = oferta[5].replace(",", ".");
+                double koszt = Double.parseDouble(kosztTekst);
 
-        System.out.println("Odrzucone: " + odrzucone.size());
-        System.out.println("Poprawne: " + poprawne);
+                if(!najtansze.containsKey(klient)) {
+                    najtansze.put(klient, oferta);
+                } else {
+                    String[] poprzednia = najtansze.get(klient);
+                    String poprzedniKosztTekst = poprzednia[5].replace(",", ".");
+                    double poprzedniKoszt = Double.parseDouble(poprzedniKosztTekst);
+
+                    if (koszt < poprzedniKoszt) {
+                    najtansze.put(klient, oferta);
+                    }
+                }
+
+            }
+
+        System.out.println("Unikalne oferty: " + unikalne);
 
         Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
         Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
