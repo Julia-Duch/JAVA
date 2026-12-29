@@ -170,3 +170,502 @@ wszystkie obliczone wcześniej wartości: identyfikator oferty, klienta, pierwsz
 **Odpowiedź AI (skrót):** wytłumaczyło mi, że najpierw powinnam stworzyć tablicę, a dopiero potem umieścić ją na liście
 **Jak sprawdziłem:** za pomocą poleceń: System.out.println("Wyliczone: " + wyliczone.size()); System.out.println(String.join("; ", wyliczone.get(0))); sprawdziłam ile i jakie wiersze zostały wypisane; następnie pierwszy wiersz porównałam z rachunkami na kartce; ostatni wydruk pokazał Wyliczone: 101, a pierwszy wiersz to OF675; K753400; 2675.58; 228604.40; 7590.00; 236194.40; R, co zgadza się z moim rachunkiem
 **Decyzja:** przyjęte: wykorzystałam informacje o stworzeniu tablicy, zapisaniu w niej elementów, a następnie dodałam tablicę do listy
+
+
+## Wpis 10 - 2026-12-29
+**Cel:** chciałam dowiedzieć się jakich metod mogę użyć, aby dla każdego klienta znaleźć ofertę z najniższym kosztem całkowitym.
+**Prompt:** "Teraz muszę wykonać kolejny krok: dla każdego klienta znaleźć ofertę z najniższym kosztem całkowitym. Ważne, żeby porównywać oferty tylko tego samego klienta, a nie wszystkie oferty razem. Chciałabym poznać różne sposoby rozwiązania tego problemu w Javie. Pokaż mi kilka możliwości, np. z wykorzystaniem zwykłych pętli, dodatkowych list, map lub innych prostych mechanizmów, jeśli mają tutaj zastosowanie.
+Dla każdego sposobu:
+* wyjaśnij, na czym polega jego działanie
+* pokaż prosty przykład kodu
+* opisz jego zalety i wady
+Szukam metody, która będzie najbardziej uniwersalna. Nie wybieraj za mnie rozwiązania. Najpierw pokaż mi dostępne możliwości, żebym mogła zdecydować, którą z nich chcę zastosować.
+
+Wysyłam również dotychczasowy kod jako punkt odniesienia: 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza? Uruchomienie:
+ * java -cp out Projekt dane wyniki Program MUSI przyjmować dwa argumenty:
+ * katalog z danymi i katalog na wyniki. Prowadzący uruchomi go na innych danych
+ * w tym samym formacie (dane ukryte).
+ */
+public class Projekt {
+
+    public static void main(String[] args) {
+        String dane = args.length > 0 ? args[0] : "dane";
+        String wyniki = args.length > 1 ? args[1] : "wyniki";
+
+        List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
+        System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
+
+        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
+        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
+
+        List<String[]> wyliczone = new ArrayList<>();
+
+        Set<String> wykorzystane = new HashSet<>();
+        int unikalne = 0;
+        int poprawne = 0;
+
+        for (String[] w : oferty) {
+            if (w == null || w.length != 8) {
+                continue;
+            }
+
+            for (int i = 0; i < w.length; i++) {
+                w[i] = w[i].trim();
+            }
+
+            String id = w[0];
+
+            if (!wykorzystane.add(id)) {
+                continue;
+            }
+
+            unikalne++;
+
+            String kwotaTekst = w[3].replace(",", ".");
+            double kwota = Double.parseDouble(kwotaTekst);
+
+            String oprocentowanieTekst = w[4].replace(",", ".");
+            double oprocentowanie = Double.parseDouble(oprocentowanieTekst);
+
+            String prowizjaTekst = w[7].replace(",", ".");
+            double prowizjaProc = Double.parseDouble(prowizjaTekst);
+
+            int liczbaRat;
+
+            if (w[5].contains("lat")) {
+                String[] elementy = w[5].split(" ");
+                int lata = Integer.parseInt(elementy[0]);
+                liczbaRat = lata * 12;
+            } else {
+                liczbaRat = Integer.parseInt(w[5]);
+            }
+
+            if (kwota <= 0) {
+                odrzucone.add(id + ";kwota");
+                continue;
+            }
+
+            if (liczbaRat < 1 || liczbaRat > 360) {
+                odrzucone.add(id + ";raty");
+                continue;
+            }
+
+            if (oprocentowanie < 0 || oprocentowanie > 25) {
+                odrzucone.add(id + ";oprocentowanie");
+                continue;
+            }
+
+            String typ = w[6];
+
+            if (!typ.equals("R") && !typ.equals("M")) {
+                odrzucone.add(id + ";typ");
+                continue;
+            }
+
+            poprawne++;
+
+            double rataPierwsza;
+            double sumaOdsetek;
+
+            if (typ.equals("R")) {
+                rataPierwsza = Reguly.rataRowna(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekRowne(kwota, oprocentowanie, liczbaRat);
+            } else {
+                rataPierwsza = Reguly.pierwszaRataMalejaca(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekMalejace(kwota, oprocentowanie, liczbaRat);
+            }
+
+            double prowizja = Csv.grosze(kwota * prowizjaProc / 100);
+            double kosztCalkowity = Csv.grosze(sumaOdsetek + prowizja);
+
+            String[] ofertaPrzyjeta = {
+                id,
+                w[1],
+                Csv.kwota(rataPierwsza),
+                Csv.kwota(sumaOdsetek),
+                Csv.kwota(prowizja),
+                Csv.kwota(kosztCalkowity),
+                typ
+            };
+            wyliczone.add(ofertaPrzyjeta);
+
+        }
+
+        System.out.println("Unikalne oferty: " + unikalne);
+
+        System.out.println("Odrzucone: " + odrzucone.size());
+        System.out.println("Poprawne: " + poprawne);
+
+        Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
+        Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
+
+        List<String> podsumowanie = new ArrayList<>();
+        podsumowanie.add("liczba_ofert=" + 0);   // TODO: oferty w wyniku
+        podsumowanie.add("oferty_odrzucone=" + 0);   // TODO: oferty odrzucone
+        podsumowanie.add("liczba_klientow=" + 0);   // TODO: klienci z co najmniej jedną ofertą
+        podsumowanie.add("koszt_najtanszych=" + 0);   // TODO: suma kosztów całkowitych ofert najtańszych [zł]
+        podsumowanie.add("najtansze_malejace=" + 0);   // TODO: ile najtańszych ofert ma raty malejące
+        podsumowanie.add("najwieksza_roznica=" + 0);   // TODO: największa różnica koszt najdroższej − najtańszej oferty jednego klienta [zł]
+        Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
+    }
+}"
+**Odpowiedź AI (skrót):** wytłumaczyło mi metody: zwykłych pętli (porównywanie każdej oferty z pozostałymi), stworzenia dodatkowych list klientów i najtańszych ofert, map (Map<String, String[]> najtansze = new HashMap<>();), sortowania ofert według klienta i kosztu
+**Jak sprawdziłem:** uruchomiłam program po zbudowaniu mapy. kod się nie skompilował, ale wynikało to z mojego błędu, a nie złej odpowiedzi AI
+**Decyzja:** częściowo przyjęte: z pośród przedstawionych metod wybrałam mapę, ponieważ pozwala ona przejrzeć listę ofert raz; wzorując się na wskazówkach stworzyłam pierwszą wersję kodu
+
+
+## Wpis 11 - 2026-12-29
+**Cel:** chciałam poprawić błąd w napisanym kodzie. kod się nie kompilował, program zgłaszał błąd:
+ src/Projekt.java:123: error: incompatible types: String cannot be converted to double
+                double koszt = oferta[5];
+                                     ^
+src/Projekt.java:129: error: incompatible types: String cannot be converted to double
+                    double poprzedniKoszt = poprzednia[5];
+                                                      ^
+2 errors 
+**Prompt:** "Zdecydowałam się na wykorzystanie mapy w swoim projekcie. Jednak po próbie napisania kodu, stosując się do wskazówek z poprzedniej odpowiedzi, program zwraca błąd: src/Projekt.java:123: error: incompatible types: String cannot be converted to double
+                double koszt = oferta[5];
+                                     ^
+src/Projekt.java:129: error: incompatible types: String cannot be converted to double
+                    double poprzedniKoszt = poprzednia[5];
+                                                      ^
+2 errors 
+Czy możesz mi wyjaśnić, dlaczego pojawiają się te błędy i jak mogę je naprawić?
+ 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
+
+/**
+ * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza? Uruchomienie:
+ * java -cp out Projekt dane wyniki Program MUSI przyjmować dwa argumenty:
+ * katalog z danymi i katalog na wyniki. Prowadzący uruchomi go na innych danych
+ * w tym samym formacie (dane ukryte).
+ */
+public class Projekt {
+
+    public static void main(String[] args) {
+        String dane = args.length > 0 ? args[0] : "dane";
+        String wyniki = args.length > 1 ? args[1] : "wyniki";
+
+        List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
+        System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
+
+        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
+        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
+
+        List<String[]> wyliczone = new ArrayList<>();
+
+        Set<String> wykorzystane = new HashSet<>();
+
+        Map<String, String[]> najtansze = new HashMap<>();
+
+        int unikalne = 0;
+        int poprawne = 0;
+
+        for (String[] w : oferty) {
+            if (w == null || w.length != 8) {
+                continue;
+            }
+
+            for (int i = 0; i < w.length; i++) {
+                w[i] = w[i].trim();
+            }
+
+            String id = w[0];
+
+            if (!wykorzystane.add(id)) {
+                continue;
+            }
+
+            unikalne++;
+
+            String kwotaTekst = w[3].replace(",", ".");
+            double kwota = Double.parseDouble(kwotaTekst);
+
+            String oprocentowanieTekst = w[4].replace(",", ".");
+            double oprocentowanie = Double.parseDouble(oprocentowanieTekst);
+
+            String prowizjaTekst = w[7].replace(",", ".");
+            double prowizjaProc = Double.parseDouble(prowizjaTekst);
+
+            int liczbaRat;
+
+            if (w[5].contains("lat")) {
+                String[] elementy = w[5].split(" ");
+                int lata = Integer.parseInt(elementy[0]);
+                liczbaRat = lata * 12;
+            } else {
+                liczbaRat = Integer.parseInt(w[5]);
+            }
+
+            if (kwota <= 0) {
+                odrzucone.add(id + ";kwota");
+                continue;
+            }
+
+            if (liczbaRat < 1 || liczbaRat > 360) {
+                odrzucone.add(id + ";raty");
+                continue;
+            }
+
+            if (oprocentowanie < 0 || oprocentowanie > 25) {
+                odrzucone.add(id + ";oprocentowanie");
+                continue;
+            }
+
+            String typ = w[6];
+
+            if (!typ.equals("R") && !typ.equals("M")) {
+                odrzucone.add(id + ";typ");
+                continue;
+            }
+
+            poprawne++;
+
+            double rataPierwsza;
+            double sumaOdsetek;
+
+            if (typ.equals("R")) {
+                rataPierwsza = Reguly.rataRowna(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekRowne(kwota, oprocentowanie, liczbaRat);
+            } else {
+                rataPierwsza = Reguly.pierwszaRataMalejaca(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekMalejace(kwota, oprocentowanie, liczbaRat);
+            }
+
+            double prowizja = Csv.grosze(kwota * prowizjaProc / 100);
+            double kosztCalkowity = Csv.grosze(sumaOdsetek + prowizja);
+
+            String[] ofertaPrzyjeta = {
+                id,
+                w[1],
+                Csv.kwota(rataPierwsza),
+                Csv.kwota(sumaOdsetek),
+                Csv.kwota(prowizja),
+                Csv.kwota(kosztCalkowity),
+                typ
+            };
+            wyliczone.add(ofertaPrzyjeta);
+
+            for (String[] oferta : wyliczone) {
+                String klient = oferta[1];
+                double koszt = oferta[5];
+
+                if(!najtansze.containsKey(klient)) {
+                    najtansze.put(klient, oferta);
+                } else {
+                    String[] poprzednia = najtansze.get(klient);
+                    double poprzedniKoszt = poprzednia[5];
+
+                    if (koszt < poprzedniKoszt) {
+                    najtansze.put(klient, oferta);
+                    }
+                }
+
+            }
+
+        }
+
+        System.out.println("Unikalne oferty: " + unikalne);
+
+        System.out.println("Odrzucone: " + odrzucone.size());
+        System.out.println("Poprawne: " + poprawne);
+
+        Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
+        Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
+
+        List<String> podsumowanie = new ArrayList<>();
+        podsumowanie.add("liczba_ofert=" + 0);   // TODO: oferty w wyniku
+        podsumowanie.add("oferty_odrzucone=" + 0);   // TODO: oferty odrzucone
+        podsumowanie.add("liczba_klientow=" + 0);   // TODO: klienci z co najmniej jedną ofertą
+        podsumowanie.add("koszt_najtanszych=" + 0);   // TODO: suma kosztów całkowitych ofert najtańszych [zł]
+        podsumowanie.add("najtansze_malejace=" + 0);   // TODO: ile najtańszych ofert ma raty malejące
+        podsumowanie.add("najwieksza_roznica=" + 0);   // TODO: największa różnica koszt najdroższej − najtańszej oferty jednego klienta [zł]
+        Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
+    }
+}
+
+Nie przepisuj całego programu i nie podawaj od razu gotowego rozwiązania do skopiowania. Chciałabym samodzielnie poprawić swój kod, rozumiejąc, co zmieniam i dlaczego."
+**Odpowiedź AI (skrót):** wytłumaczyło mi, że mam zły format zmiennych. zmienne koszt i poprzedniKoszt były typu tekstowego (String), więc musiałam przekonwertować je na typ double używając Double.parseDouble(). jednocześnie przypomniał mi, że muszę zamienić "," na "." w liczbach dziesiętnych (replace())
+**Jak sprawdziłem:** wprowadziłam wskazane poprawki i sprawdziłam, czy kod się kompiluje, błędy String cannot be converted to double zniknęły
+**Decyzja:** przyjęte: wprowadziłam poprawki w kodzie, kod się kompilował, jednak jeden z } był podkreślony; postanowiłam ponownie zadać pytanie
+
+## Wpis 12 - 2026-12-29
+**Cel:** kod się kompilował, ale jeden z } był podkreślany, więc zapytałam dlaczego
+**Prompt:** "Nadal jest błąd w kodzie: 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
+
+/**
+ * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza? Uruchomienie:
+ * java -cp out Projekt dane wyniki Program MUSI przyjmować dwa argumenty:
+ * katalog z danymi i katalog na wyniki. Prowadzący uruchomi go na innych danych
+ * w tym samym formacie (dane ukryte).
+ */
+public class Projekt {
+
+    public static void main(String[] args) {
+        String dane = args.length > 0 ? args[0] : "dane";
+        String wyniki = args.length > 1 ? args[1] : "wyniki";
+
+        List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
+        System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
+
+        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
+        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
+
+        List<String[]> wyliczone = new ArrayList<>();
+
+        Set<String> wykorzystane = new HashSet<>();
+
+        Map<String, String[]> najtansze = new HashMap<>();
+
+        int unikalne = 0;
+        int poprawne = 0;
+
+        for (String[] w : oferty) {
+            if (w == null || w.length != 8) {
+                continue;
+            }
+
+            for (int i = 0; i < w.length; i++) {
+                w[i] = w[i].trim();
+            }
+
+            String id = w[0];
+
+            if (!wykorzystane.add(id)) {
+                continue;
+            }
+
+            unikalne++;
+
+            String kwotaTekst = w[3].replace(",", ".");
+            double kwota = Double.parseDouble(kwotaTekst);
+
+            String oprocentowanieTekst = w[4].replace(",", ".");
+            double oprocentowanie = Double.parseDouble(oprocentowanieTekst);
+
+            String prowizjaTekst = w[7].replace(",", ".");
+            double prowizjaProc = Double.parseDouble(prowizjaTekst);
+
+            int liczbaRat;
+
+            if (w[5].contains("lat")) {
+                String[] elementy = w[5].split(" ");
+                int lata = Integer.parseInt(elementy[0]);
+                liczbaRat = lata * 12;
+            } else {
+                liczbaRat = Integer.parseInt(w[5]);
+            }
+
+            if (kwota <= 0) {
+                odrzucone.add(id + ";kwota");
+                continue;
+            }
+
+            if (liczbaRat < 1 || liczbaRat > 360) {
+                odrzucone.add(id + ";raty");
+                continue;
+            }
+
+            if (oprocentowanie < 0 || oprocentowanie > 25) {
+                odrzucone.add(id + ";oprocentowanie");
+                continue;
+            }
+
+            String typ = w[6];
+
+            if (!typ.equals("R") && !typ.equals("M")) {
+                odrzucone.add(id + ";typ");
+                continue;
+            }
+
+            poprawne++;
+
+            double rataPierwsza;
+            double sumaOdsetek;
+
+            if (typ.equals("R")) {
+                rataPierwsza = Reguly.rataRowna(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekRowne(kwota, oprocentowanie, liczbaRat);
+            } else {
+                rataPierwsza = Reguly.pierwszaRataMalejaca(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekMalejace(kwota, oprocentowanie, liczbaRat);
+            }
+
+            double prowizja = Csv.grosze(kwota * prowizjaProc / 100);
+            double kosztCalkowity = Csv.grosze(sumaOdsetek + prowizja);
+
+            String[] ofertaPrzyjeta = {
+                id,
+                w[1],
+                Csv.kwota(rataPierwsza),
+                Csv.kwota(sumaOdsetek),
+                Csv.kwota(prowizja),
+                Csv.kwota(kosztCalkowity),
+                typ
+            };
+            wyliczone.add(ofertaPrzyjeta);
+
+            for (String[] oferta : wyliczone) {
+                String klient = oferta[1];
+                String kosztTekst = oferta[5].replace(",", ".");
+                double koszt = Double.parseDouble(kosztTekst);
+
+                if(!najtansze.containsKey(klient)) {
+                    najtansze.put(klient, oferta);
+                } else {
+                    String[] poprzednia = najtansze.get(klient);
+                    String poprzedniKosztTekst = poprzednia[5].replace(",", ".");
+                    double poprzedniKoszt = Double.parseDouble(poprzedniKosztTekst);
+
+                    if (koszt < poprzedniKoszt) {
+                    najtansze.put(klient, oferta);
+                    }
+                }
+
+            }
+
+        }
+
+        System.out.println("Unikalne oferty: " + unikalne);
+
+        System.out.println("Odrzucone: " + odrzucone.size());
+        System.out.println("Poprawne: " + poprawne);
+
+        Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
+        Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
+
+        List<String> podsumowanie = new ArrayList<>();
+        podsumowanie.add("liczba_ofert=" + 0);   // TODO: oferty w wyniku
+        podsumowanie.add("oferty_odrzucone=" + 0);   // TODO: oferty odrzucone
+        podsumowanie.add("liczba_klientow=" + 0);   // TODO: klienci z co najmniej jedną ofertą
+        podsumowanie.add("koszt_najtanszych=" + 0);   // TODO: suma kosztów całkowitych ofert najtańszych [zł]
+        podsumowanie.add("najtansze_malejace=" + 0);   // TODO: ile najtańszych ofert ma raty malejące
+        podsumowanie.add("najwieksza_roznica=" + 0);   // TODO: największa różnica koszt najdroższej − najtańszej oferty jednego klienta [zł]
+        Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
+    }
+}
+
+
+Program podkreśla mi przedostatni } w pętli for (String[] w : oferty). Jak to naprawić, czy napewno każda część kodu znajduje się we właściwym miejscu? Nie przepisuj całego programu i nie podawaj od razu gotowego rozwiązania do skopiowania. Chciałabym samodzielnie poprawić swój kod, rozumiejąc, co zmieniam i dlaczego.
+"
+**Odpowiedź AI (skrót):** zwróciło uwagę, że pętle for (String[] oferta : wyliczone) umieściłam w środku pętli for (String[] w : oferty), stąd wynikał błąd
+**Jak sprawdziłem:** przeniosłam pętle for (String[] oferta : wyliczone) poza pierwszą pętle i sprawdziłam, czy kod się kompiluje. dodałam linijkę: System.out.println("Klienci: " + najtansze.size()) i uzyskałam odpowiedź Klienci: 25
+**Decyzja:** przyjęte: nowy kod się kompilował i uzyskałam prawidłową odpowiedź, że klientów jest 25

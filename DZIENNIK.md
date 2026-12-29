@@ -37,3 +37,10 @@ Nagłówek wpisu to data w formacie RRRR-MM-DD. Wymagane: wpisy z co najmniej 6 
 - Odkryłem: oferta z kwotą 0 ma też zapis „10 lat" w liczbie rat, ale dostała powód kwota, bo kwotę sprawdzam jako pierwszą. 
 - Problem / pytanie: pierwsza wersja tekstów odrzuceń miała dodatkowe słowa i nie miała średnika między id a powodem, więc odrzucone.csv miałoby jedną kolumnę zamiast dwóch. Zauważyłam to po sprawdzeniu, jak ma wyglądać plik.
 - Następny krok: zbuduję kod znajdujący najtańszą ofertę, następnie przejdę do zapisu wyników
+
+
+## 2026-12-29
+- Zrobiłem: zbudowałam mapę najtańszych ofert (klucz to klient, wartość to jego najtańsza oferta). Najpierw musiałam zrozumieć, jak działa mapa. Pętla budująca mapę przechodzi po liście wyliczone i zostawia ofertę z niższym kosztem. Po uruchomieniu program wypisał 25 klientów, co zgadza się z moim oglądaniem danych (101 poprawnych ofert od 25 klientów).
+- Odkryłem: mapa pozwala znaleźć najniższy koszt dla każdego klienta w jednej pętli, bez przeszukiwania całej listy dla każdej oferty. Pętla z mapą ma stać po zamknięciu głównej pętli, a nie w jej środku, bo dopiero wtedy mam wszystkie oferty.
+- Problem / pytanie: Przy pisaniu miałam problem z typami dwóch zmiennych, kod się nie skompilował. Musiałam przekonwertować zmienne. Następnie umieściłam pętle w pętli i program wskazywał błąd. Dopiero po umieszczeniu drugiej pętli (for (String[] oferta : wyliczone)) poniżej pierwszej (for (String[] w : oferty)), kod zadziałał.
+- Następny krok: zapiszę oznaczenie dla najtansza (1 dla oferty z mapy, 0 dla pozostałych), wypełnię listę wynik i sprawdzę, że w wynik.csv jest 101 wierszy, w tym 25 z jedynką. Potem podsumowanie.txt i zapis plików.
