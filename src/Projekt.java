@@ -139,6 +139,24 @@ public class Projekt {
 
             }
 
+            for (String [] oferta : wyliczone) {
+                String klient = oferta[1];
+                String [] najtansza = najtansze.get(klient);
+                String znacznik = "0";
+
+                if(oferta[0].equals(najtansza[0])) {
+                    znacznik = "1";
+                }
+
+                String wynikKoncowy = oferta[0] + ";" + 
+                oferta[1] + ";" + oferta[2] + ";" +
+                oferta[3] + ";" + oferta[4] + ";" +
+                oferta[5] + ";" + znacznik;
+
+                wynik.add(wynikKoncowy);
+            }
+            
+
         System.out.println("Unikalne oferty: " + unikalne);
 
         Csv.zapisz(wyniki + "/wynik.csv", "id_oferty;klient;rata_pierwsza;suma_odsetek;prowizja;koszt_calkowity;najtansza", wynik);
