@@ -44,3 +44,17 @@ Nagłówek wpisu to data w formacie RRRR-MM-DD. Wymagane: wpisy z co najmniej 6 
 - Odkryłem: mapa pozwala znaleźć najniższy koszt dla każdego klienta w jednej pętli, bez przeszukiwania całej listy dla każdej oferty. Pętla z mapą ma stać po zamknięciu głównej pętli, a nie w jej środku, bo dopiero wtedy mam wszystkie oferty.
 - Problem / pytanie: Przy pisaniu miałam problem z typami dwóch zmiennych, kod się nie skompilował. Musiałam przekonwertować zmienne. Następnie umieściłam pętle w pętli i program wskazywał błąd. Dopiero po umieszczeniu drugiej pętli (for (String[] oferta : wyliczone)) poniżej pierwszej (for (String[] w : oferty)), kod zadziałał.
 - Następny krok: zapiszę oznaczenie dla najtansza (1 dla oferty z mapy, 0 dla pozostałych), wypełnię listę wynik i sprawdzę, że w wynik.csv jest 101 wierszy, w tym 25 z jedynką. Potem podsumowanie.txt i zapis plików.
+
+
+## 2026-12-30
+- Zrobiłem: zapisałam oznaczenie dla najtansza (1 dla oferty z mapy, 0 dla pozostałych), wypełniłam listę wynik. Sprawdziłam i w wynik.csv znajdowało się 101 wierszy, w tym 25 z oznaczeniem 1 (tyle ile jest klientów). Przystąpiłam do podsumowania. Obliczyłam sumę kosztów całkowitych najtańszych ofert i ile najtańszych ofert ma raty malejące. Stworzyłam drugą mapę dla najdroższych ofert.
+- Odkryłem: Jak obliczyć sumę kosztów całkowitych najtańszych ofert.
+- Problem / pytanie: nie wiem jeszcze jak obliczyć różnice kosztu najdroższej − najtańszej oferty jednego klienta.
+- Następny krok: uzupełnić podsumowanie i rozpisać RACHUNEK.md
+
+
+## 2026-12-31
+- Zrobiłem: Przeszłam do podsumowania. Napisałam kod dla największej różnicy kosztu najdroższej − najtańszej oferty jednego klienta. Uzupełniłam podsumowanie. Na koniec wypełniłam plik RACHUNEK.md. Porównałam wyniki obliczeń ręcznych z wynikami programu dla probka_reczna.csv
+- Odkryłem: jak poprawnie obliczyć największą różnicę dla ofert.
+- Problem / pytanie: na początku źle określiłam typ zmiennej najwiekszaRoznica, zamaist double nadałam jej typ int
+- Następny krok: sprawdzenie czy wszystkie pliki zostały dodane na github 

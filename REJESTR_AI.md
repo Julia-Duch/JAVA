@@ -669,3 +669,210 @@ Program podkreśla mi przedostatni } w pętli for (String[] w : oferty). Jak to 
 **Odpowiedź AI (skrót):** zwróciło uwagę, że pętle for (String[] oferta : wyliczone) umieściłam w środku pętli for (String[] w : oferty), stąd wynikał błąd
 **Jak sprawdziłem:** przeniosłam pętle for (String[] oferta : wyliczone) poza pierwszą pętle i sprawdziłam, czy kod się kompiluje. dodałam linijkę: System.out.println("Klienci: " + najtansze.size()) i uzyskałam odpowiedź Klienci: 25
 **Decyzja:** przyjęte: nowy kod się kompilował i uzyskałam prawidłową odpowiedź, że klientów jest 25
+
+## Wpis 13 - 2026-12-30
+**Cel:** chciałam się dowiedzieć jak obliczyć łączny koszt wszystkich ofert
+**Prompt:** „Mam już przygotowaną mapę najtansze, w której dla każdego klienta znajduje się jego najtańsza oferta. Chcę teraz obliczyć łączny koszt wszystkich tych ofert. Wyjaśnij mi krok po kroku, jak mogę to zrobić w Javie.
+
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
+
+/**
+ * T04. Doradca kredytowy: która oferta jest naprawdę najtańsza? Uruchomienie:
+ * java -cp out Projekt dane wyniki Program MUSI przyjmować dwa argumenty:
+ * katalog z danymi i katalog na wyniki. Prowadzący uruchomi go na innych danych
+ * w tym samym formacie (dane ukryte).
+ */
+public class Projekt {
+
+    public static void main(String[] args) {
+        String dane = args.length > 0 ? args[0] : "dane";
+        String wyniki = args.length > 1 ? args[1] : "wyniki";
+
+        List<String[]> oferty = Csv.wczytaj(dane + "/oferty.csv");
+        System.out.println("Wczytano wierszy z oferty.csv: " + oferty.size());
+
+        List<String> wynik = new ArrayList<>();        // wiersze pliku wynik.csv (bez nagłówka)
+        List<String> odrzucone = new ArrayList<>();    // wiersze "id;powod"
+
+        List<String[]> wyliczone = new ArrayList<>();
+
+        Set<String> wykorzystane = new HashSet<>();
+
+        Map<String, String[]> najtansze = new HashMap<>();
+
+        int unikalne = 0;
+        int poprawne = 0;
+
+        for (String[] w : oferty) {
+            if (w == null || w.length != 8) {
+                continue;
+            }
+
+            for (int i = 0; i < w.length; i++) {
+                w[i] = w[i].trim();
+            }
+
+            String id = w[0];
+
+            if (!wykorzystane.add(id)) {
+                continue;
+            }
+
+            unikalne++;
+
+            String kwotaTekst = w[3].replace(",", ".");
+            double kwota = Double.parseDouble(kwotaTekst);
+
+            String oprocentowanieTekst = w[4].replace(",", ".");
+            double oprocentowanie = Double.parseDouble(oprocentowanieTekst);
+
+            String prowizjaTekst = w[7].replace(",", ".");
+            double prowizjaProc = Double.parseDouble(prowizjaTekst);
+
+            int liczbaRat;
+
+            if (w[5].contains("lat")) {
+                String[] elementy = w[5].split(" ");
+                int lata = Integer.parseInt(elementy[0]);
+                liczbaRat = lata * 12;
+            } else {
+                liczbaRat = Integer.parseInt(w[5]);
+            }
+
+            if (kwota <= 0) {
+                odrzucone.add(id + ";kwota");
+                continue;
+            }
+
+            if (liczbaRat < 1 || liczbaRat > 360) {
+                odrzucone.add(id + ";raty");
+                continue;
+            }
+
+            if (oprocentowanie < 0 || oprocentowanie > 25) {
+                odrzucone.add(id + ";oprocentowanie");
+                continue;
+            }
+
+            String typ = w[6];
+
+            if (!typ.equals("R") && !typ.equals("M")) {
+                odrzucone.add(id + ";typ");
+                continue;
+            }
+
+            poprawne++;
+
+            double rataPierwsza;
+            double sumaOdsetek;
+
+            if (typ.equals("R")) {
+                rataPierwsza = Reguly.rataRowna(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekRowne(kwota, oprocentowanie, liczbaRat);
+            } else {
+                rataPierwsza = Reguly.pierwszaRataMalejaca(kwota, oprocentowanie, liczbaRat);
+                sumaOdsetek = Reguly.sumaOdsetekMalejace(kwota, oprocentowanie, liczbaRat);
+            }
+
+            double prowizja = Csv.grosze(kwota * prowizjaProc / 100);
+            double kosztCalkowity = Csv.grosze(sumaOdsetek + prowizja);
+
+            String[] ofertaPrzyjeta = {
+                id,
+                w[1],
+                Csv.kwota(rataPierwsza),
+                Csv.kwota(sumaOdsetek),
+                Csv.kwota(prowizja),
+                Csv.kwota(kosztCalkowity),
+                typ
+            };
+            wyliczone.add(ofertaPrzyjeta);
+
+        }
+
+        for (String[] oferta : wyliczone) {
+                String klient = oferta[1];
+                String kosztTekst = oferta[5].replace(",", ".");
+                double koszt = Double.parseDouble(kosztTekst);
+
+                if(!najtansze.containsKey(klient)) {
+                    najtansze.put(klient, oferta);
+                } else {
+                    String[] poprzednia = najtansze.get(klient);
+                    String poprzedniKosztTekst = poprzednia[5].replace(",", ".");
+                    double poprzedniKoszt = Double.parseDouble(poprzedniKosztTekst);
+
+                    if (koszt < poprzedniKoszt) {
+                    najtansze.put(klient, oferta);
+                    }
+                }
+
+            }
+
+            for (String [] oferta : wyliczone) {
+                String klient = oferta[1];
+                String [] najtansza = najtansze.get(klient);
+                String znacznik = "0";
+
+                if(oferta[0].equals(najtansza[0])) {
+                    znacznik = "1";
+                }
+
+                String wynikKoncowy = oferta[0] + ";" + 
+                oferta[1] + ";" + oferta[2] + ";" +
+                oferta[3] + ";" + oferta[4] + ";" +
+                oferta[5] + ";" + znacznik;
+
+                wynik.add(wynikKoncowy);
+            }
+”
+**Odpowiedź AI (skrót):** przedstawił mi kroki napisania kodu:
+Krok 1. Przygotuj zmienną na sumę
+Krok 2. Przejdź po ofertach zapisanych w mapie
+Krok 3. Pobierz koszt z tablicy oferty
+Krok 4. Zamień tekst na liczbę
+Krok 5. Dodaj koszt do sumy
+i krótko objaśnił każdy krok
+**Jak sprawdziłem:** napisałam kod według wytycznych i sprawdzilam, czy się kompiluje.
+**Decyzja:** przyjęte: kod z zastosowaną logiką się kompiluje i działa.
+
+## Wpis 14 - 2026-12-30
+**Cel:** chciałam się dowiedzieć jak obliczyć różnicę między najdroższą i najtańszą ofertą.
+**Prompt:** „Dobrze. Teraz chciałabym obliczyć dla każdego klienta różnicę między między najdroższą i najtańszą ofertą. Następnie chciałabym zapisać tylko największą z otrzymanych różnic. Stworzyłam już mapę dla najdroższych ofert: 
+            for (String[] oferta : wyliczone) {
+                String klient2 = oferta[1];
+                String kosztTekst2 = oferta[5].replace(",", ".");
+                double koszt2 = Double.parseDouble(kosztTekst2);
+
+                if(!najdrozsze.containsKey(klient2)) {
+                        najdrozsze.put(klient2, oferta);
+                } else {
+                    String[] poprzednia2 = najdrozsze.get(klient2);
+                    String poprzedniKosztTekst2 = poprzednia2[5].replace(",", ".");
+                    double poprzedniKoszt2 = Double.parseDouble(poprzedniKosztTekst2);
+
+                    if (koszt2 > poprzedniKoszt2) {
+                    najdrozsze.put(klient2, oferta);
+                    }
+                }
+
+            }
+
+wytłumacz mi krok po kroku jak mogłabym napisać taką różnicę w Javie. Nie twórz samodzielnie kodu. Wytłumacz logikę, kod chcę napisać sama. ”
+**Odpowiedź AI (skrót):** przedstawił mi kroki napisania kodu:
+Krok 1. Przygotuj zmienną na największą różnicę
+Krok 2. Przejdź po klientach
+Krok 3. Pobierz koszty obu ofert
+Krok 4. Zamień koszty na liczby
+Krok 5. Oblicz różnicę
+Krok 6. Sprawdź, czy różnica jest największa
+Krok 7. Zapisz wynik
+i krótko objaśnił każdy krok
+**Jak sprawdziłem:** napisałam kod według wytycznych i sprawdzilam, czy się kompiluje.
+**Decyzja:** przyjęte: kod z zastosowaną logiką się kompiluje i działa.
