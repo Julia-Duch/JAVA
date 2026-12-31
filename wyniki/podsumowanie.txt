@@ -1,0 +1,7 @@
+# podsumowanie
+liczba_ofert=101
+oferty_odrzucone=4
+liczba_klientow=25
+koszt_najtanszych=2757328.49
+najtansze_malejace=11
+najwieksza_roznica=782491.80
