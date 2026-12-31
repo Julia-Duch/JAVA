@@ -30,6 +30,8 @@ public class Projekt {
 
         Map<String, String[]> najtansze = new HashMap<>();
 
+        Map<String, String[]> najdrozsze = new HashMap<>();
+
         int unikalne = 0;
         int poprawne = 0;
 
@@ -155,6 +157,74 @@ public class Projekt {
 
                 wynik.add(wynikKoncowy);
             }
+
+            double kosztNajtanszych = 0;
+
+            for (String [] oferta : najtansze.values()) {
+                String koszta = oferta[5].replace(",",".");
+                double tanieKoszta = Double.parseDouble(koszta);
+
+                kosztNajtanszych += tanieKoszta;
+            }
+
+            kosztNajtanszych = Csv.grosze(kosztNajtanszych);
+
+            String kosztNajtanszychTekst = Csv.kwota(kosztNajtanszych);
+
+            
+            int malejace = 0;
+
+            for (String [] oferta : najtansze.values()) {
+                String typRaty = oferta[6];
+
+                if (typRaty.equals("M")) {
+                    malejace++;
+                }
+            } 
+
+            for (String[] oferta : wyliczone) {
+                String klient2 = oferta[1];
+                String kosztTekst2 = oferta[5].replace(",", ".");
+                double koszt2 = Double.parseDouble(kosztTekst2);
+
+                if(!najdrozsze.containsKey(klient2)) {
+                        najdrozsze.put(klient2, oferta);
+                } else {
+                    String[] poprzednia2 = najdrozsze.get(klient2);
+                    String poprzedniKosztTekst2 = poprzednia2[5].replace(",", ".");
+                    double poprzedniKoszt2 = Double.parseDouble(poprzedniKosztTekst2);
+
+                    if (koszt2 > poprzedniKoszt2) {
+                    najdrozsze.put(klient2, oferta);
+                    }
+                }
+
+            }
+
+            double najwiekszaRoznica = 0;
+
+            for (String klient : najtansze.keySet()) {
+                String [] taniaOferta = najtansze.get(klient);
+                String [] drogaOferta = najdrozsze.get(klient);
+                
+                String taniKosztTekst = taniaOferta[5].replace(",", ".");
+                double taniKoszt = Double.parseDouble(taniKosztTekst);
+
+                String drogiKosztTekst = drogaOferta[5].replace(",", ".");
+                double drogiKoszt = Double.parseDouble(drogiKosztTekst);
+
+                double roznica = drogiKoszt - taniKoszt;
+
+                if(roznica > najwiekszaRoznica) {
+                    najwiekszaRoznica = roznica;
+                }
+
+            }
+
+            najwiekszaRoznica = Csv.grosze(najwiekszaRoznica);
+            String najwiekszaRoznicaTekst = Csv.kwota(najwiekszaRoznica);
+
+            
             
 
         System.out.println("Unikalne oferty: " + unikalne);
@@ -163,12 +233,12 @@ public class Projekt {
         Csv.zapisz(wyniki + "/odrzucone.csv", "id;powod", odrzucone);
 
         List<String> podsumowanie = new ArrayList<>();
-        podsumowanie.add("liczba_ofert=" + 0);   // TODO: oferty w wyniku
-        podsumowanie.add("oferty_odrzucone=" + 0);   // TODO: oferty odrzucone
-        podsumowanie.add("liczba_klientow=" + 0);   // TODO: klienci z co najmniej jedną ofertą
-        podsumowanie.add("koszt_najtanszych=" + 0);   // TODO: suma kosztów całkowitych ofert najtańszych [zł]
-        podsumowanie.add("najtansze_malejace=" + 0);   // TODO: ile najtańszych ofert ma raty malejące
-        podsumowanie.add("najwieksza_roznica=" + 0);   // TODO: największa różnica koszt najdroższej − najtańszej oferty jednego klienta [zł]
+        podsumowanie.add("liczba_ofert=" + wynik.size());   // TODO: oferty w wyniku
+        podsumowanie.add("oferty_odrzucone=" + odrzucone.size());   // TODO: oferty odrzucone
+        podsumowanie.add("liczba_klientow=" + najtansze.size());   // TODO: klienci z co najmniej jedną ofertą
+        podsumowanie.add("koszt_najtanszych=" + kosztNajtanszychTekst);   // TODO: suma kosztów całkowitych ofert najtańszych [zł]
+        podsumowanie.add("najtansze_malejace=" + malejace);   // TODO: ile najtańszych ofert ma raty malejące
+        podsumowanie.add("najwieksza_roznica=" + najwiekszaRoznicaTekst);   // TODO: największa różnica koszt najdroższej − najtańszej oferty jednego klienta [zł]
         Csv.zapisz(wyniki + "/podsumowanie.txt", "# podsumowanie", podsumowanie);
     }
 }
